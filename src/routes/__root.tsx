@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import ScrollProgress from '@/components/ScrollProgress'
@@ -29,12 +29,27 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <ScrollProgress />
-        <Navbar />
-        {children}
-        <Footer />
+        <PageLayout>{children}</PageLayout>
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function PageLayout({ children }: { children: React.ReactNode }) {
+  const { location } = useRouterState()
+  const isAdmin = location.pathname.startsWith('/admin')
+
+  if (isAdmin) {
+    return <>{children}</>
+  }
+
+  return (
+    <>
+      <ScrollProgress />
+      <Navbar />
+      {children}
+      <Footer />
+    </>
   )
 }

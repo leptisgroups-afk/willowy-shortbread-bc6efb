@@ -1,7 +1,27 @@
 [build]
   command = "vite build"
   publish = "dist/client"
+
 [dev]
   command = "npm run dev"
   targetPort = 3000
   port = 8888
+
+# Admin login page is always accessible
+[[redirects]]
+  from = "/admin/login"
+  to = "/admin/login"
+  status = 200
+
+# Admin routes: allow users with 'admin' role
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/:splat"
+  status = 200
+  conditions = { Role = ["admin"] }
+
+# Redirect unauthenticated users to admin login
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/login"
+  status = 302
