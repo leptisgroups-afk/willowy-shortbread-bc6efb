@@ -1,59 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState, useEffect } from 'react'
 
 export const Route = createFileRoute('/careers/')({
   component: CareersPage,
 })
 
-const openings = [
-  {
-    title: 'Logistics Coordinator',
-    dept: 'Logistics & Freight',
-    type: 'Full-Time',
-    location: 'Dubai, UAE',
-    desc: 'Coordinate freight movements, manage shipment documentation, and liaise with carriers and customs authorities.',
-    skills: ['Freight Management', 'Documentation', 'MS Office', 'Communication'],
-  },
-  {
-    title: 'Retail Store Manager',
-    dept: 'Retail & Hypermarkets',
-    type: 'Full-Time',
-    location: 'Ajman, UAE',
-    desc: 'Lead store operations, manage staff, ensure product availability, and deliver excellent customer experiences.',
-    skills: ['Retail Operations', 'Team Leadership', 'Inventory Management', 'Customer Service'],
-  },
-  {
-    title: 'Digital Marketing Specialist',
-    dept: 'Marketing',
-    type: 'Full-Time',
-    location: 'Dubai, UAE',
-    desc: 'Drive digital presence across social platforms, manage campaigns, and grow brand awareness for Leptis brands.',
-    skills: ['Social Media', 'SEO/SEM', 'Content Creation', 'Analytics'],
-  },
-  {
-    title: 'Warehouse Operations Supervisor',
-    dept: 'Logistics & Freight',
-    type: 'Full-Time',
-    location: 'Jebel Ali, Dubai',
-    desc: 'Oversee daily warehouse operations, manage teams, ensure safe storage practices, and optimize inventory flow.',
-    skills: ['Warehouse Management', 'Team Supervision', 'Safety Compliance', 'WMS Software'],
-  },
-  {
-    title: 'Fresh Produce Category Manager',
-    dept: 'Fresh Markets',
-    type: 'Full-Time',
-    location: 'RAK, UAE',
-    desc: 'Source and manage fresh produce categories, build supplier relationships, and ensure product quality standards.',
-    skills: ['Category Management', 'Supplier Relations', 'Quality Control', 'Negotiation'],
-  },
-  {
-    title: 'Restaurant Shift Supervisor',
-    dept: 'Food & Hospitality',
-    type: 'Full-Time',
-    location: 'Dubai, UAE',
-    desc: 'Supervise restaurant service operations, train staff, maintain quality standards, and ensure guest satisfaction.',
-    skills: ['Hospitality', 'Team Training', 'Service Standards', 'Problem Solving'],
-  },
-]
+type Job = {
+  id: number
+  title: string
+  department: string
+  type: string
+  location: string
+  description: string
+  skills: string[]
+  isActive: boolean
+}
 
 const perks = [
   { icon: '💊', title: 'Health Insurance', desc: 'Comprehensive medical coverage for you and dependents' },
@@ -65,6 +26,19 @@ const perks = [
 ]
 
 export default function CareersPage() {
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/jobs')
+      .then(r => r.json())
+      .then((data: Job[]) => {
+        setJobs(data.filter(j => j.isActive))
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }, [])
+
   return (
     <div className="pt-20">
       {/* Hero */}
@@ -137,33 +111,46 @@ export default function CareersPage() {
               Current Opportunities
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 gap-6">
-            {openings.map((job, i) => (
-              <div
-                key={job.title}
-                className={`bg-white rounded-2xl border border-[#e8eeff] p-7 card-hover animate-fade-up`}
-                style={{ animationDelay: `${i * 0.08}s` }}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-[#0f2e62]">{job.title}</h3>
-                    <p className="text-sm text-[#194a9a] font-medium">{job.dept}</p>
+
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <div className="w-10 h-10 border-4 border-[#194a9a] border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : jobs.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-2xl border border-[#e8eeff]">
+              <p className="text-gray-400 text-lg">No open positions at this time.</p>
+              <p className="text-gray-400 text-sm mt-2">Check back soon or send your CV below.</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-6">
+              {jobs.map((job, i) => (
+                <div
+                  key={job.id}
+                  className="bg-white rounded-2xl border border-[#e8eeff] p-7 card-hover animate-fade-up"
+                  style={{ animationDelay: `${i * 0.08}s` }}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-lg font-bold text-[#0f2e62]">{job.title}</h3>
+                      <p className="text-sm text-[#194a9a] font-medium">{job.department}</p>
+                    </div>
+                    <span className="px-3 py-1 bg-[#194a9a] text-white text-xs font-bold rounded-full whitespace-nowrap">{job.type}</span>
                   </div>
-                  <span className="px-3 py-1 bg-[#194a9a] text-white text-xs font-bold rounded-full whitespace-nowrap">{job.type}</span>
+                  <div className="flex items-center gap-2 text-xs text-gray-400 mb-3">
+                    <span>📍 {job.location}</span>
+                  </div>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-4">{job.description}</p>
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    {job.skills.map(s => (
+                      <span key={s} className="feature-tag text-xs">{s}</span>
+                    ))}
+                  </div>
+                  <Link to="/contact" className="btn-blue text-sm py-2.5 px-5">Apply Now →</Link>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-gray-400 mb-3">
-                  <span>📍 {job.location}</span>
-                </div>
-                <p className="text-gray-500 text-sm leading-relaxed mb-4">{job.desc}</p>
-                <div className="flex flex-wrap gap-2 mb-5">
-                  {job.skills.map(s => (
-                    <span key={s} className="feature-tag text-xs">{s}</span>
-                  ))}
-                </div>
-                <Link to="/contact" className="btn-blue text-sm py-2.5 px-5">Apply Now →</Link>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
+
           <div className="mt-12 text-center p-10 rounded-2xl bg-white border border-[#e8eeff]">
             <h3 className="text-xl font-bold text-[#0f2e62] mb-3">Don't see your role?</h3>
             <p className="text-gray-500 mb-6">Send us your CV and we'll keep it on file for future opportunities.</p>

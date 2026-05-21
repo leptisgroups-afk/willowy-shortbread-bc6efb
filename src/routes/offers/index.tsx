@@ -1,61 +1,35 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState, useEffect } from 'react'
 
 export const Route = createFileRoute('/offers/')({
   component: OffersPage,
 })
 
-const services = [
-  {
-    icon: '🚢',
-    title: 'Logistics & Freight',
-    subtitle: 'Global Supply Chain Solutions',
-    desc: 'End-to-end logistics services including sea freight, air freight, land transportation, customs clearance, and supply chain management.',
-    features: ['Sea & Air Freight', 'Customs Clearance', 'Warehousing & Distribution', 'Last-Mile Delivery', 'Supply Chain Consulting'],
-    color: '#194a9a',
-  },
-  {
-    icon: '📦',
-    title: 'Trading & Exports',
-    subtitle: 'Regional & International Trade',
-    desc: 'We facilitate the export and import of a wide range of commodities including foodstuff, consumer goods, building materials, and industrial products.',
-    features: ['Commodity Trading', 'Import & Export', 'Trade Finance', 'Market Entry Strategy', 'Supplier Sourcing'],
-    color: '#e30613',
-  },
-  {
-    icon: '🛒',
-    title: 'Retail & Hypermarkets',
-    subtitle: 'Premium Shopping Experiences',
-    desc: 'Leptis operates hypermarkets and retail centers that offer premium products across food, electronics, apparel, and household categories.',
-    features: ['Hypermarket Operations', 'Retail Store Management', 'Category Management', 'Loyalty Programs', 'E-commerce Integration'],
-    color: '#1a9a52',
-  },
-  {
-    icon: '🥦',
-    title: 'Fresh Markets',
-    subtitle: 'Quality Fresh Produce',
-    desc: 'Leptis Fresh brings quality fruits, vegetables, organic produce, and specialty foods to consumers who value freshness and nutrition.',
-    features: ['Fresh Produce', 'Organic Products', 'Cold Chain Logistics', 'Farm-to-Shelf', 'Health & Wellness'],
-    color: '#d4a843',
-  },
-  {
-    icon: '🍽️',
-    title: 'Food & Hospitality',
-    subtitle: 'Culinary & Dining Concepts',
-    desc: 'From restaurants to catering services, Leptis delivers memorable dining experiences rooted in authentic flavors and warm hospitality.',
-    features: ['Restaurant Operations', 'Catering Services', 'Menu Development', 'Event Dining', 'Food Consulting'],
-    color: '#7c3aed',
-  },
-  {
-    icon: '🏗️',
-    title: 'Projects & Development',
-    subtitle: 'Commercial Infrastructure',
-    desc: 'Leptis undertakes commercial development projects including shopping complexes, logistics facilities, and mixed-use developments.',
-    features: ['Commercial Development', 'Project Management', 'Facility Management', 'Fit-out & Renovation', 'Real Estate Consulting'],
-    color: '#0891b2',
-  },
-]
+type Offer = {
+  id: number
+  title: string
+  subtitle: string
+  description: string
+  icon: string
+  color: string
+  features: string[]
+  isActive: boolean
+}
 
 export default function OffersPage() {
+  const [services, setServices] = useState<Offer[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/offers')
+      .then(r => r.json())
+      .then((data: Offer[]) => {
+        setServices(data.filter(o => o.isActive))
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }, [])
+
   return (
     <div className="pt-20">
       {/* Hero */}
@@ -87,35 +61,45 @@ export default function OffersPage() {
       {/* Services */}
       <section className="section-py bg-white">
         <div className="container mx-auto px-6 lg:px-10">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((s, i) => (
-              <div
-                key={s.title}
-                className={`service-card animate-fade-up`}
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <div className="w-10 h-10 border-4 border-[#194a9a] border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : services.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-gray-400 text-lg">No services available at this time.</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {services.map((s, i) => (
                 <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl mb-5"
-                  style={{ background: `${s.color}15`, border: `1px solid ${s.color}20` }}
+                  key={s.id}
+                  className="service-card animate-fade-up"
+                  style={{ animationDelay: `${i * 0.1}s` }}
                 >
-                  {s.icon}
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl mb-5"
+                    style={{ background: `${s.color}15`, border: `1px solid ${s.color}20` }}
+                  >
+                    {s.icon}
+                  </div>
+                  <div className="text-xs font-semibold tracking-widest uppercase mb-1" style={{ color: s.color }}>{s.subtitle}</div>
+                  <h3 className="text-xl font-bold text-[#0f2e62] mb-3">{s.title}</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed mb-5">{s.description}</p>
+                  <ul className="space-y-2">
+                    {s.features.map(f => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                        <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${s.color}12`, color: s.color }}>
+                          ✓
+                        </span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <div className="text-xs font-semibold tracking-widest uppercase mb-1" style={{ color: s.color }}>{s.subtitle}</div>
-                <h3 className="text-xl font-bold text-[#0f2e62] mb-3">{s.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed mb-5">{s.desc}</p>
-                <ul className="space-y-2">
-                  {s.features.map(f => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
-                      <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${s.color}12`, color: s.color }}>
-                        ✓
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
